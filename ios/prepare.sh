@@ -1,5 +1,6 @@
 #!/bin/sh
 # Copies the shared interface into the iPhone app.
+# 0.3.0: retrigger the iPhone workflow so the meeting-room release can publish.
 set -e
 cd "$(dirname "$0")"
 rm -rf www && mkdir -p www/core

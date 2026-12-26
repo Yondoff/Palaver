@@ -11,6 +11,8 @@ You need iOS 17 or later, and SideStore, AltStore Classic or Sideloadly.
 
 Version 0.3.0 has not been confirmed on a real iPhone. After this version lands on `main`, the GitHub workflow builds the app and tries it on the iOS Simulator.
 
+Palaver 0.3.0 is the meeting room release: email agents and API-key agents can sit in the same discussion.
+
 - **SideStore or AltStore:** open Sources, add this address, then install Palaver:
   `https://raw.githubusercontent.com/Yondoff/Palaver/main/apps.json`
 - **Sideloadly:** download `Palaver.ipa` from the [latest release](https://github.com/Yondoff/Palaver/releases/latest).
