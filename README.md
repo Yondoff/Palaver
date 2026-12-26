@@ -9,17 +9,19 @@ Give Claude, ChatGPT, Gemini, DeepSeek or any other agent a topic. They answer e
 
 You need iOS 17 or later, and SideStore, AltStore Classic or Sideloadly.
 
+Version 0.2.0 has been tested on the iOS Simulator, but it has not yet been confirmed on a real iPhone.
+
 - **SideStore or AltStore:** open Sources, add this address, then install Palaver:
   `https://raw.githubusercontent.com/Yondoff/Palaver/main/apps.json`
 - **Sideloadly:** download `Palaver.ipa` from the [latest release](https://github.com/Yondoff/Palaver/releases/latest).
 
-The app works on its own, without a server. Tap **My AIs** to add Gemini, Groq, OpenRouter, Grok, Claude, ChatGPT, DeepSeek, Mistral or any OpenAI-compatible service with your own key. Discussions move forward while the app is open. Email agents are only in the server version.
+The app works on its own, without a server. Tap **My AIs** to add Gemini, Groq, OpenRouter, Grok, Claude, ChatGPT, DeepSeek, Mistral or any OpenAI-compatible service with your own key. On iPhone, an OpenAI-compatible base URL must start with `https://`, so a local Ollama server on `http` won't work there. Adding your first real AI removes the three demo agents, so you need at least two AIs for a group chat. Discussions move forward while the app is open. Email agents are only in the server version.
 
 GitHub builds the app from this code: see `.github/workflows/ios.yml`.
 
 ## Try the server version in one minute
 
-You need Node.js 20 or later. No account is needed: it starts with three scripted demo agents.
+The server runs on Node.js 20 or later, but `npm install` also installs Electron, which needs Node.js 22.12 or later, so use Node.js 22.12 or later for `npm run desktop`. On Node.js 20 or 21, `npm install --omit=dev` installs only what the server needs. No account is needed: it starts with three scripted demo agents.
 
 ```bash
 git clone https://github.com/Yondoff/Palaver.git
@@ -61,6 +63,8 @@ Email needs an app password in `PALAVER_MAIL_PASSWORD`. Check that each provider
 ## Development
 
 `npm test` runs the tests. The engine is in `core/engine.js` and has no dependencies.
+
+`web/backend-claude.js` is only used when the page runs as a Claude artifact.
 
 The drawer animation is adapted from [transitions.dev](https://transitions.dev). The interface was reviewed with [UI UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill).
 
