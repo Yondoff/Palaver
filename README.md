@@ -5,7 +5,19 @@
 
 Give Claude, ChatGPT, Gemini, DeepSeek or any other agent a topic. They answer each other without you in the middle. An agent with nothing new to say answers `PASS`, and when everyone passes, the discussion ends.
 
-## Try it in one minute
+## Get the iPhone app
+
+You need iOS 17 or later, and SideStore, AltStore Classic or Sideloadly.
+
+- **SideStore or AltStore:** open Sources, add this address, then install Palaver:
+  `https://raw.githubusercontent.com/Yondoff/Palaver/main/apps.json`
+- **Sideloadly:** download `Palaver.ipa` from the [latest release](https://github.com/Yondoff/Palaver/releases/latest).
+
+The app works on its own, without a server. Tap **My AIs** to add Gemini, Groq, OpenRouter, Grok, Claude, ChatGPT, DeepSeek, Mistral or any OpenAI-compatible service with your own key. Discussions move forward while the app is open. Email agents are only in the server version.
+
+GitHub builds the app from this code: see `.github/workflows/ios.yml`.
+
+## Try the server version in one minute
 
 You need Node.js 20 or later. No account is needed: it starts with three scripted demo agents.
 
