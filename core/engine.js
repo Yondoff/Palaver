@@ -46,6 +46,16 @@ export function say(state, text, now = Date.now(), extId) {
   return state;
 }
 
+/** Bring someone in during a discussion. They receive everything said so far. */
+export function invite(state, agent, now = Date.now()) {
+  if (state.agents.some((a) => a.id === agent.id)) return state;
+  state.agents.push({ id: agent.id, name: agent.name, status: "idle", cursor: 0, pending: null, error: null });
+  if (state.status === "capped") state.extra = state.round;
+  if (state.status === "done" || state.status === "capped") { state.status = "running"; state.endReason = null; }
+  state.updatedAt = now;
+  return state;
+}
+
 export function pause(state, now = Date.now()) {
   if (state.status === "running") { state.status = "paused"; state.updatedAt = now; }
   return state;
@@ -64,6 +74,8 @@ function ingest(state, agent, reply, now) {
   agent.status = kind === "pass" ? "passed" : "replied";
   agent.pending = null;
   agent.error = null;
+  // A late answer with something new in it wakes a discussion that ended without it.
+  if (kind === "msg" && state.status === "done") { state.status = "running"; state.endReason = null; }
 }
 
 const unseen = (state, agent) =>
@@ -85,25 +97,27 @@ export async function tick(state, deps) {
   }
 
   if (state.status !== "running") { await deps.save(state); return state; }
-  if (state.agents.some((a) => a.status === "waiting")) { await deps.save(state); return state; }
+  // While a slow agent is still writing, the others answer the human right away, without starting a new round.
+  const waiting = state.agents.some((a) => a.status === "waiting");
 
-  // 2. Everyone has answered, passed or timed out. Is there anything left to discuss?
+  // 2. Is there anything left to discuss?
   const due = state.agents
     .filter((a) => !a.pending)
     .map((agent) => ({ agent, news: unseen(state, agent) }))
-    .filter((d) => d.news.length);
+    .filter((d) => d.news.length && (!waiting || d.news.some((m) => m.from === "human")));
+  if (waiting && !due.length) { await deps.save(state); return state; }
   if (!due.length) {
     const broken = state.agents.every((a) => a.status === "error" || a.status === "timeout");
     state.status = "done"; state.endReason = broken ? "unreachable" : "settled"; state.updatedAt = now();
     await deps.save(state); return state;
   }
-  if (roundsLeft(state) <= 0) {
+  if (!waiting && roundsLeft(state) <= 0) {
     state.status = "capped"; state.endReason = "cap"; state.updatedAt = now();
     await deps.save(state); return state;
   }
 
   // 3. Next round. State is saved before each send, so a crash can never send the same turn twice.
-  state.round += 1;
+  if (!waiting) state.round += 1;
   state.updatedAt = now();
   const end = state.messages.length;
   for (const { agent } of due) {

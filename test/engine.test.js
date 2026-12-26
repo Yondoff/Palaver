@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createRoom, tick, say, pause, resume, isPass } from "../core/engine.js";
+import { createRoom, tick, say, pause, resume, invite, isPass } from "../core/engine.js";
 import { promptFor, stripQuoted, findReply, subjectFor } from "../core/protocol.js";
 
 const agents = [{ id: "a", name: "A" }, { id: "b", name: "B" }];
@@ -53,7 +53,26 @@ test("a silent agent times out and the others go on; its late answer still arriv
     deliver: async (a, turn) => (a.id === "b" ? { ref: 1 } : { reply: { extId: "a" + turn.round, text: turn.round < 2 ? "one" : "PASS" } }) };
   const s = room({ timeoutMs: 100 }); await tick(s, d); t = 500; await run(s, d);
   assert.equal(s.agents[1].status, "timeout"); assert.equal(s.status, "done");
-  late = true; await tick(s, d); assert.equal(s.messages.at(-1).text, "sorry, late");
+  late = true; await run(Object.assign(s, { status: "running" }), d); assert.ok(s.messages.some((m) => m.text === "sorry, late"));
+});
+test("a late answer wakes a finished discussion so the others can react", async () => {
+  let t = 0, late = false; const seen = [];
+  const d = { save: async () => {}, now: () => t, collect: async (a) => (late && a.id === "b" ? { extId: "late", text: "wait" } : null),
+    deliver: async (a, turn) => { if (a.id === "b") return { ref: 1 }; seen.push(turn.news.map((m) => m.text)); return { reply: { extId: "a" + seen.length, text: "PASS" } }; } };
+  const s = room({ timeoutMs: 100 }); await tick(s, d); t = 500; await run(s, d); assert.equal(s.status, "done");
+  late = true; await tick(s, d); assert.deepEqual(seen.at(-1), ["wait"]);
+});
+test("the human gets an answer at once while a slow agent is still writing", async () => {
+  const sent = [];
+  const d = { save: async () => {}, now: () => 1, collect: async () => null,
+    deliver: async (a, turn) => { sent.push([a.id, turn.news.at(-1).text]); return a.id === "b" ? { ref: 1 } : { reply: { extId: "a" + sent.length, text: "answer" } }; } };
+  const s = room(); await tick(s, d); say(s, "Where is Muse?", 2); await tick(s, d); await tick(s, d);
+  assert.deepEqual(sent, [["a", "Tea or coffee?"], ["b", "Tea or coffee?"], ["a", "Where is Muse?"]]); assert.equal(s.round, 1);
+});
+test("someone invited later receives the whole discussion, once", async () => {
+  const d = instant((a, t) => (t.round === 1 ? "idea " + a.id : "PASS")); const s = await run(room(), d);
+  invite(s, { id: "c", name: "C" }); invite(s, { id: "c", name: "C" }); await run(s, d);
+  assert.equal(s.agents.length, 3); assert.deepEqual(d.sent.find((x) => x[0] === "c")[2], ["human", "a", "b"]); assert.equal(s.status, "done");
 });
 test("a failing agent shows its error and ends the room as unreachable", async () => {
   const s = await run(room(), { save: async () => {}, now: () => 1, collect: async () => null, deliver: async () => { throw new Error("no login"); } });

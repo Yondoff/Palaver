@@ -51,6 +51,9 @@ function drawRoom() {
   $("people").replaceChildren(...r.agents.map((a) => {
     const li = el("li", a.status); li.append(face(at(a.id), r.status === "paused" ? "sleep" : moodOf(a.status)), el("b", "", a.name),
       el("span", "", a.status === "waiting" ? (byMail(a) ? (a.pending?.queued ? t.queued : t.mail) : t.waiting) : t[a.status])); return li;
+  }), ...agents.filter((a) => !r.agents.some((x) => x.id === a.id)).map((a) => {
+    const li = el("li"), b = el("button", "invite"); b.type = "button"; b.append(face(at(a.id), "sleep"), el("b", "", a.name), el("span", "", "+ " + t.invite));
+    b.onclick = () => attempt(async () => { b.disabled = true; update(await backend.invite(r.id, a.id)); }); li.append(b); return li;
   }));
   const bad = r.agents.filter((a) => a.error).map((a) => `${a.name} : ${a.error}`); $("problems").textContent = bad.join("\n"); $("problems").hidden = !bad.length;
   // Messages are only ever added, so the log is extended rather than rebuilt.

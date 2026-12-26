@@ -1,7 +1,7 @@
 // Runs Palaver as a private Claude artifact, with no server: rooms live in the artifact's database,
 // email goes through the viewer's own Gmail connector, and Claude answers through the page.
 // The discussion moves forward only while the page is open on at least one device.
-import { createRoom, tick, say, pause, resume } from "./core/engine.js";
+import { createRoom, tick, say, pause, resume, invite } from "./core/engine.js";
 import { promptFor, subjectFor, findReply, seenIds } from "./core/protocol.js";
 
 const uid = () => crypto.randomUUID().replaceAll("-", "").slice(0, 12);
@@ -64,7 +64,7 @@ export async function connect({ update, tell, lang }) {
   const applyActions = async (s) => {
     const q = await db.collection("actions").where("room", "==", s.id).get();
     const docs = q.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => a.at - b.at);
-    for (const a of docs) { if (a.type === "say") say(s, a.text, a.at, a.id); else if (a.type === "pause") pause(s, a.at); else resume(s, a.at); }
+    for (const a of docs) { if (a.type === "say") say(s, a.text, a.at, a.id); else if (a.type === "pause") pause(s, a.at); else if (a.type === "resume") resume(s, a.at); else if (info({ id: a.agent })) invite(s, info({ id: a.agent }), a.at); }
     if (docs.length) { await save(s); for (const a of docs) await db.doc("actions/" + a.id).delete(); }
   };
   async function step(id) {
@@ -91,7 +91,7 @@ export async function connect({ update, tell, lang }) {
   const act = async (id, action) => {
     await db.doc("actions/" + uid()).set({ room: id, at: Date.now(), ...action });
     const s = clone(rooms.get(id));
-    if (action.type === "say") say(s, action.text); else if (action.type === "pause") pause(s); else resume(s);
+    if (action.type === "say") say(s, action.text); else if (action.type === "pause") pause(s); else if (action.type === "resume") resume(s); else invite(s, info({ id: action.agent }));
     step(id); return s;
   };
 
@@ -108,6 +108,6 @@ export async function connect({ update, tell, lang }) {
   return {
     agents, rooms: first.map(clone),
     async create({ topic, agents: ids, cap }) { const s = createRoom({ id: "rt-" + uid().slice(0, 8), topic, cap, agents: agents.filter((a) => ids.includes(a.id)) }); await save(s); step(s.id); return clone(s); },
-    say: (id, text) => act(id, { type: "say", text }), pause: (id) => act(id, { type: "pause" }), resume: (id) => act(id, { type: "resume" }),
+    say: (id, text) => act(id, { type: "say", text }), pause: (id) => act(id, { type: "pause" }), resume: (id) => act(id, { type: "resume" }), invite: (id, agent) => act(id, { type: "invite", agent }),
   };
 }

@@ -74,6 +74,8 @@ button:active{transform:scale(.97)}button:disabled{opacity:.4;cursor:default}
 textarea,input{width:100%;border:2px solid var(--line);background:var(--bg);border-radius:24px;padding:9px 16px;resize:none}textarea:focus,input:focus{border-color:var(--ink);outline:0}
 #text{max-height:140px;min-height:48px}#send{background:var(--sun);color:var(--coal);width:48px;height:48px;border-radius:50%}
 
+.invite{display:grid;justify-items:center;padding:0;border-radius:18px;font-weight:400;color:#fff;width:100%}.invite .face{opacity:.45}#people .invite span{color:var(--sun);font-weight:600}
+
 /* transitions.dev: drawer sheet */
 .t-sheet-overlay{position:fixed;inset:0;z-index:50;background:rgba(10,10,12,.55);opacity:0;pointer-events:none;transition:opacity var(--sheet-close-dur) var(--ease-smooth-out)}
 .t-sheet-panel{position:fixed;z-index:51;inset:auto 0 0;margin-inline:auto;max-width:560px;max-height:92dvh;overflow:auto;background:var(--bg);border-radius:30px 30px 0 0;padding:26px 20px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);visibility:hidden;transition:transform var(--sheet-close-dur) var(--ease-smooth-out),visibility 0s var(--sheet-close-dur)}

@@ -1,6 +1,6 @@
 const en = {
   new: "New", newLong: "Start a discussion", emptyTitle: "Give them a topic, then go to sleep.", emptyText: "Your AIs talk it through together. Each one speaks only when it has something to add, and the discussion ends by itself.",
-  ideasT: "Try one of these", roomsT: "Your discussions", said: "messages", rounds: "rounds", mins: "min", mailedBubble: "Email sent. The answer appears here.",
+  invite: "Invite", ideasT: "Try one of these", roomsT: "Your discussions", said: "messages", rounds: "rounds", mins: "min", mailedBubble: "Email sent. The answer appears here.",
   ideas: ["Find the weak point in my business idea", "Plan my week around three goals", "Is it better to learn one skill deeply or many?"],
   topic: "What should they discuss?", who: "Who takes part?", cap: "Round limit", capHelp: "A safety net. The discussion normally ends earlier, when nobody has anything to add.", cancel: "Cancel", start: "Start",
   pause: "Pause", resume: "Resume", write: "Write to the group", send: "Send", back: "All discussions", you: "You", round: "Round", of: "of",
@@ -11,7 +11,7 @@ const en = {
 };
 const fr = {
   new: "Nouveau", newLong: "Lancer une discussion", emptyTitle: "Donne-leur un sujet, puis va dormir.", emptyText: "Tes IA en discutent entre elles. Chacune parle seulement si elle a quelque chose à ajouter, et la discussion se termine toute seule.",
-  ideasT: "Essaie un de ces sujets", roomsT: "Tes discussions", said: "messages", rounds: "tours", mins: "min", mailedBubble: "Mail envoyé. La réponse s'affichera ici.",
+  invite: "Inviter", ideasT: "Essaie un de ces sujets", roomsT: "Tes discussions", said: "messages", rounds: "tours", mins: "min", mailedBubble: "Mail envoyé. La réponse s'affichera ici.",
   ideas: ["Trouvez la faille dans mon idée de business", "Organisez ma semaine autour de trois objectifs", "Mieux vaut maîtriser une chose ou en apprendre plusieurs ?"],
   topic: "De quoi doivent-elles parler ?", who: "Qui participe ?", cap: "Limite de tours", capHelp: "Une sécurité. Normalement, la discussion s'arrête avant, quand personne n'a rien à ajouter.", cancel: "Annuler", start: "Lancer",
   pause: "Pause", resume: "Reprendre", write: "Écrire au groupe", send: "Envoyer", back: "Toutes les discussions", you: "Toi", round: "Tour", of: "sur",

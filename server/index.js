@@ -6,7 +6,7 @@ import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { networkInterfaces, homedir } from "node:os";
 import { join, dirname, extname, normalize, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { createRoom, tick, say, pause, resume } from "../core/engine.js";
+import { createRoom, tick, say, pause, resume, invite } from "../core/engine.js";
 import { commandAdapter } from "./adapters/command.js";
 import { apiAdapter } from "./adapters/api.js";
 import { emailAdapter } from "./adapters/email.js";
@@ -97,10 +97,11 @@ export async function start({ port = 4517, host = "127.0.0.1", home = process.en
           const state = createRoom({ id: "rt-" + randomBytes(4).toString("hex"), topic: String(body.topic ?? ""), agents: chosen, cap: body.cap });
           rooms.set(state.id, state); await save(state); step(state.id); return send(res, 201, state);
         }
-        const [, id, action] = path.match(/^\/api\/rooms\/([\w-]+)\/(say|pause|resume)$/) ?? [];
+        const [, id, action] = path.match(/^\/api\/rooms\/([\w-]+)\/(say|pause|resume|invite)$/) ?? [];
         const state = rooms.get(id);
         if (!state) return send(res, 404, { error: "Not found" });
-        if (action === "say") say(state, String(body.text ?? "")); else if (action === "pause") pause(state); else resume(state);
+        if (action === "say") say(state, String(body.text ?? "")); else if (action === "pause") pause(state); else if (action === "resume") resume(state);
+        else { const a = list.find((x) => x.id === body.agent); if (!a) return send(res, 404, { error: "Unknown agent" }); invite(state, a); }
         await save(state); if (action !== "pause") step(id);
         return send(res, 200, state);
       }

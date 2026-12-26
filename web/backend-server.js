@@ -14,5 +14,5 @@ export async function connect({ update, tell }) {
   events.onerror = () => { lost = true; };
   events.onopen = async () => { if (lost) { lost = false; for (const r of (await call("state")).rooms) update(r); } };
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-  return { ...first, create: (o) => call("rooms", o), say: (id, text) => call(`rooms/${id}/say`, { text }), pause: (id) => call(`rooms/${id}/pause`, {}), resume: (id) => call(`rooms/${id}/resume`, {}) };
+  return { ...first, create: (o) => call("rooms", o), say: (id, text) => call(`rooms/${id}/say`, { text }), pause: (id) => call(`rooms/${id}/pause`, {}), resume: (id) => call(`rooms/${id}/resume`, {}), invite: (id, agent) => call(`rooms/${id}/invite`, { agent }) };
 }
