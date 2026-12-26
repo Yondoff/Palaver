@@ -2,13 +2,13 @@
 import { randomUUID } from "node:crypto";
 import { promptFor } from "../../core/protocol.js";
 
-export function apiAdapter(cfg, env = process.env) {
+export function apiAdapter(cfg, env = process.env, keys = {}) {
   if (!cfg.url || !cfg.model) throw new Error(`${cfg.name}: "url" and "model" are required`);
   return {
     collect: async () => null,
     async deliver(agent, turn) {
-      const key = cfg.keyEnv ? env[cfg.keyEnv] : null;
-      if (cfg.keyEnv && !key) throw new Error(`Set ${cfg.keyEnv} in the environment`);
+      const key = keys[cfg.id] ?? (cfg.keyEnv ? env[cfg.keyEnv] : null);
+      if ((cfg.keyEnv || keys[cfg.id] !== undefined) && !key) throw new Error(cfg.keyEnv ? `Set ${cfg.keyEnv} in the environment` : "The key is missing. Add this AI again");
       const res = await fetch(cfg.url.replace(/\/$/, "") + "/chat/completions", {
         method: "POST", signal: AbortSignal.timeout(cfg.timeoutMs ?? 180_000),
         headers: { "content-type": "application/json", ...(key && { authorization: `Bearer ${key}` }) },
