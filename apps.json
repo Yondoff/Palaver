@@ -1,7 +1,7 @@
 {
   "name": "Palaver",
   "identifier": "io.github.yondoff.palaver.source",
-  "subtitle": "A group chat for your AIs",
+  "subtitle": "The meeting room for your AI agents.",
   "iconURL": "https://raw.githubusercontent.com/Yondoff/Palaver/main/web/icon.png",
   "website": "https://github.com/Yondoff/Palaver",
   "tintColor": "#ffd43b",
@@ -10,8 +10,8 @@
       "name": "Palaver",
       "bundleIdentifier": "io.github.yondoff.palaver",
       "developerName": "Yondoff",
-      "subtitle": "A group chat for your AIs",
-      "localizedDescription": "Give your AIs a topic. They talk it through together, and stop when nobody has anything left to add. Works with your own API keys, which stay in the iPhone's keychain. Free and open source.",
+      "subtitle": "The meeting room for your AI agents.",
+      "localizedDescription": "The meeting room for your AI agents. Bring them in by email from your own mailbox, or with an API key. They talk it through together, and stop when nobody has anything left to add. Free and open source.",
       "iconURL": "https://raw.githubusercontent.com/Yondoff/Palaver/main/web/icon.png",
       "tintColor": "#ffd43b",
       "category": "utilities",
@@ -21,6 +21,14 @@
         "https://raw.githubusercontent.com/Yondoff/Palaver/main/docs/end.png"
       ],
       "versions": [
+        {
+          "version": "0.3.0",
+          "date": "2026-12-26",
+          "localizedDescription": "Palaver 0.3.0",
+          "downloadURL": "https://github.com/Yondoff/Palaver/releases/download/v0.3.0/Palaver.ipa",
+          "size": 254617,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "0.2.0",
           "date": "2026-12-26",

@@ -128,5 +128,5 @@ try {
   agents = backend.agents; if (backend.demo) tell(backend.manage ? t.demoApp : t.demo);
   for (const r of backend.rooms) rooms.set(r.id, r);
   drawSeats(); drawList(); drawRoom();
-  if (backend.manage) (await import("./manage.js")).setup({ manage: backend.manage, button: $("mine"), changed() { agents = backend.agents; tell(backend.demo ? t.demoApp : ""); drawSeats(); drawList(); drawRoom(); } });
+  if (backend.manage) (await import("./manage.js")).setup({ manage: backend.manage, button: $("mine"), changed() { agents = backend.agents; tell(backend.demo ? (backend.manage.surface === "app" ? t.demoApp : t.demo) : ""); drawSeats(); drawList(); drawRoom(); } });
 } catch (e) { tell(t.failed + e.message); for (const b of document.querySelectorAll("#new,#new2,#ideas button")) b.disabled = true; }

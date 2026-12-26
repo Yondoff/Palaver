@@ -2,9 +2,10 @@ import UIKit
 import WebKit
 import Security
 
-/// What the page may ask for: read and save its data, keep a key, and call an AI service.
+/// What the page may ask for: read and save its data, keep a key, call an AI service, and use the user's mailbox.
 final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     private let queue = DispatchQueue(label: "palaver.store")
+    private let mailQueue = DispatchQueue(label: "palaver.mail")
     private let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = 180
@@ -39,9 +40,46 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
             Keychain.delete(agent: text("agent")); reply(true, nil)
         case "http":
             call(url: text("url"), method: text("method"), body: body["body"] as? String, key: body["key"] as? String, agent: text("agent"), reply: reply)
+        case "setMailPassword":
+            let password = text("password").replacingOccurrences(of: " ", with: "")
+            guard Keychain.set(password, host: text("host"), agent: "mailbox") else { return reply(nil, "The password could not be saved") }
+            reply(true, nil)
+        case "hasMailPassword":
+            reply(Keychain.get(host: text("host"), agent: "mailbox") != nil, nil)
+        case "deleteMailPassword":
+            Keychain.delete(agent: "mailbox"); reply(true, nil)
+        case "checkMail", "sendMail", "fetchMail":
+            mailQueue.async { self.mail(type: type, body: body, reply: reply) }
         default:
             reply(nil, "Bad request")
         }
+    }
+
+    private func mail(type: String, body: [String: Any], reply: @escaping (Any?, String?) -> Void) {
+        let text = { (key: String) in body[key] as? String ?? "" }
+        let num = { (key: String, fallback: Int) -> Int in
+            if let n = body[key] as? Int { return n }
+            if let n = body[key] as? Double { return Int(n) }
+            if let n = body[key] as? NSNumber { return n.intValue }
+            return Int(text(key)) ?? fallback
+        }
+        let host = text("imapHost")
+        let given = text("password").replacingOccurrences(of: " ", with: "")
+        guard let password = given.isEmpty ? Keychain.get(host: host, agent: "mailbox") : given, !password.isEmpty else {
+            return reply(nil, "The mailbox password is missing. Connect your email again")
+        }
+        do {
+            if type == "checkMail" {
+                try Mail.check(user: text("user"), password: password, imapHost: host, imapPort: num("imapPort", 993), smtpHost: text("smtpHost"), smtpPort: num("smtpPort", 465))
+                reply(true, nil)
+            } else if type == "sendMail" {
+                let id = try Mail.send(user: text("user"), password: password, smtpHost: text("smtpHost"), smtpPort: num("smtpPort", 465), to: text("to"), subject: text("subject"), text: text("text"))
+                reply(id, nil)
+            } else {
+                let since = Date(timeIntervalSince1970: (body["since"] as? Double ?? Double(num("since", 0))) / 1000)
+                reply(try Mail.fetch(user: text("user"), password: password, imapHost: host, imapPort: num("imapPort", 993), from: text("from"), subject: text("subject"), since: since), nil)
+            }
+        } catch { reply(nil, error.localizedDescription) }
     }
 
     private func call(url: String, method: String, body: String?, key: String?, agent: String, reply: @escaping (Any?, String?) -> Void) {
