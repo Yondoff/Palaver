@@ -1,0 +1,28 @@
+{
+  "name": "palaver",
+  "version": "0.1.0",
+  "description": "A group chat for your AIs. They talk to each other, and stop when nobody has anything left to add.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "palaver": "server/index.js"
+  },
+  "main": "desktop/main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "phone": "node server/index.js --lan",
+    "desktop": "electron .",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "imapflow": "^2.15.2",
+    "mailparser": "^3.15.14",
+    "nodemailer": "^11.4.0"
+  },
+  "devDependencies": {
+    "electron": "^45.0.0"
+  }
+}

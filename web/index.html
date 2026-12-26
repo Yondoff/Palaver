@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Palaver</title>
+<meta name="claude:search" content="A group chat where several AI agents talk to each other and to one person. The person sets a topic, watches the round counter, pauses, and joins in from a message box. Yellow, black and white, laid out like a phone messaging app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffd43b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&family=Unbounded:wght@800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-view="list">
+  <aside id="side">
+    <header class="hero">
+      <div class="brand"><img src="icon.svg" alt="" width="48" height="48"><h1>Palaver</h1></div>
+      <p id="emptyTitle" class="lead"></p>
+      <ul id="cast"></ul>
+      <button id="new" class="big" type="button"></button>
+    </header>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div class="scroll">
+      <h2 id="ideasTitle"></h2><div id="ideas"></div>
+      <h2 id="roomsTitle"></h2><nav id="rooms"></nav>
+    </div>
+  </aside>
+  <main id="room">
+    <div id="empty"><ul id="bigCast"></ul><h2 id="emptyText"></h2><button id="new2" class="big" type="button"></button></div>
+    <div id="talk" hidden>
+      <header class="stage">
+        <div class="top">
+          <button id="back" class="icon" type="button"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2 id="topic"></h2>
+          <button id="toggle" class="solid" type="button"></button>
+        </div>
+        <ul id="people"></ul>
+        <div class="meter"><p id="state" role="status"></p><div id="bar"></div></div>
+      </header>
+      <p id="problems" class="notice" hidden></p>
+      <div id="log" role="log" aria-live="polite" tabindex="0"></div>
+      <form id="compose"><label class="sr" for="text" id="textLabel"></label><textarea id="text" rows="1" maxlength="8000"></textarea>
+        <button id="send" class="icon" type="submit"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
+    </div>
+  </main>
+</div>
+<div id="sheet" class="t-sheet" data-state="closed">
+  <div class="t-sheet-overlay"></div>
+  <form class="t-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
+    <h2 id="sheetTitle"></h2>
+    <label for="newTopic" id="topicLabel"></label><textarea id="newTopic" rows="4" maxlength="4000" required></textarea>
+    <fieldset><legend id="whoLabel"></legend><div id="who"></div></fieldset>
+    <div class="cap"><label for="cap" id="capLabel"></label><input id="cap" type="number" inputmode="numeric" min="1" max="100" value="20"></div>
+    <p id="capHelp" class="help"></p><p id="formError" class="error" role="alert"></p>
+    <div class="actions"><button id="cancel" type="button"></button><button id="start" class="solid" type="submit"></button></div>
+  </form>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

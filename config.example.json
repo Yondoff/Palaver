@@ -1,0 +1,8 @@
+{
+  "agents": [
+    { "name": "Claude", "kind": "command", "command": ["claude", "-p", "--tools", ""] },
+    { "name": "DeepSeek", "kind": "api", "url": "https://api.deepseek.com/v1", "model": "deepseek-chat", "keyEnv": "DEEPSEEK_API_KEY" },
+    { "name": "Muse", "kind": "email", "address": "agent@example.com" }
+  ],
+  "mail": { "user": "you@gmail.com", "passwordEnv": "PALAVER_MAIL_PASSWORD" }
+}
