@@ -6,29 +6,16 @@ import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { networkInterfaces, homedir } from "node:os";
 import { join, dirname, extname, normalize, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { createRoom, tick, say, pause, resume, invite } from "../core/engine.js";
+import { createRoom, tick, say, pause, resume, invite, release } from "../core/engine.js";
+import { demoAgents, demoAdapter } from "../core/demo.js";
 import { commandAdapter } from "./adapters/command.js";
 import { apiAdapter } from "./adapters/api.js";
 import { emailAdapter } from "./adapters/email.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json" };
 const KINDS = { command: commandAdapter, api: apiAdapter, email: emailAdapter };
 const digest = (s) => createHash("sha256").update(String(s)).digest();
-
-/** Three pretend agents, so the app can be tried with no account at all. They are labelled as a demo. */
-function demoAgents() {
-  const lines = {
-    optimist: ["Start small: one feature, ten people, one week. If three of them come back, continue.", "Agreed on the price test. I would run it on day five, once they have used it twice."],
-    skeptic: ["Ten friends will be polite. Ask for one euro instead: only paying people tell the truth.", null],
-    builder: ["Both work together: build the one feature by hand first, charge one euro, automate nothing.", null],
-  };
-  return Object.entries(lines).map(([id, said]) => ({ id, name: id[0].toUpperCase() + id.slice(1), kind: "demo", said }));
-}
-const demoAdapter = (cfg) => ({ collect: async () => null, deliver: async (_a, turn) => {
-  await new Promise((r) => setTimeout(r, 700 + Math.random() * 1600));
-  return { reply: { extId: randomBytes(8).toString("hex"), text: cfg.said[turn.round - 1] ?? "PASS" } };
-} });
 
 export async function start({ port = 4517, host = "127.0.0.1", home = process.env.PALAVER_HOME ?? join(homedir(), ".palaver"), pollMs = 15_000 } = {}) {
   await mkdir(join(home, "rooms"), { recursive: true, mode: 0o700 });
@@ -79,7 +66,7 @@ export async function start({ port = 4517, host = "127.0.0.1", home = process.en
   const poll = setInterval(() => { for (const r of rooms.values()) if (r.status === "running" || r.agents.some((a) => a.pending)) step(r.id); }, pollMs);
 
   const send = (res, code, body, type = "application/json") => { res.writeHead(code, { "content-type": type, "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
-    "content-security-policy": "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'" }); res.end(type === "application/json" ? JSON.stringify(body) : body); };
+    "content-security-policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'" }); res.end(type === "application/json" ? JSON.stringify(body) : body); };
   const readBody = async (req) => { let s = ""; for await (const c of req) { s += c; if (s.length > 100_000) throw Object.assign(new Error("Too long"), { code: 413 }); } return JSON.parse(s || "{}"); };
 
   const server = createServer(async (req, res) => {
@@ -115,7 +102,7 @@ export async function start({ port = 4517, host = "127.0.0.1", home = process.en
   await new Promise((ok, no) => { server.once("error", no); server.listen(port, host, ok); });
   const real = server.address().port;
   const lan = Object.values(networkInterfaces()).flat().find((i) => i?.family === "IPv4" && !i.internal)?.address;
-  for (const r of rooms.values()) if (r.status === "running") step(r.id);
+  for (const r of rooms.values()) { release(r, (a) => list.find((x) => x.id === a.id)?.kind !== "email"); if (r.status === "running") step(r.id); }
   return { url: `http://127.0.0.1:${real}/#${token}`, phoneUrl: host === "0.0.0.0" && lan ? `http://${lan}:${real}/#${token}` : null, demo, home, token,
     close: () => new Promise((r) => { clearInterval(poll); for (const l of listeners) l.end(); server.close(r); server.closeAllConnections(); }) };
 }

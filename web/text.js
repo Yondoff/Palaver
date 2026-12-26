@@ -1,5 +1,6 @@
 const en = {
   new: "New", newLong: "Start a discussion", emptyTitle: "Give them a topic, then go to sleep.", emptyText: "Your AIs talk it through together. Each one speaks only when it has something to add, and the discussion ends by itself.",
+  demoApp: "These are demo agents with scripted lines. Tap “My AIs” to add real ones.", mine: "My AIs", mineHelp: "Your discussions are sent to the AIs you add here. Keys stay in this iPhone's keychain.", add: "Add an AI", provider: "Service", free: "free plan available", key: "API key", getKey: "Get a key", model: "Model", name: "Name", address: "Address of the service", check: "Check the key", save: "Add", remove: "Remove", close: "Close", checking: "Checking…", keyOk: "The key works. Choose a model.",
   invite: "Invite", ideasT: "Try one of these", roomsT: "Your discussions", said: "messages", rounds: "rounds", mins: "min", mailedBubble: "Email sent. The answer appears here.",
   ideas: ["Find the weak point in my business idea", "Plan my week around three goals", "Is it better to learn one skill deeply or many?"],
   topic: "What should they discuss?", who: "Who takes part?", cap: "Round limit", capHelp: "A safety net. The discussion normally ends earlier, when nobody has anything to add.", cancel: "Cancel", start: "Start",
@@ -11,6 +12,7 @@ const en = {
 };
 const fr = {
   new: "Nouveau", newLong: "Lancer une discussion", emptyTitle: "Donne-leur un sujet, puis va dormir.", emptyText: "Tes IA en discutent entre elles. Chacune parle seulement si elle a quelque chose à ajouter, et la discussion se termine toute seule.",
+  demoApp: "Ce sont des agents de démo avec des phrases écrites d'avance. Touche « Mes IA » pour en ajouter de vraies.", mine: "Mes IA", mineHelp: "Tes discussions sont envoyées aux IA que tu ajoutes ici. Les clés restent dans le trousseau de cet iPhone.", add: "Ajouter une IA", provider: "Service", free: "offre gratuite", key: "Clé API", getKey: "Obtenir une clé", model: "Modèle", name: "Nom", address: "Adresse du service", check: "Vérifier la clé", save: "Ajouter", remove: "Retirer", close: "Fermer", checking: "Vérification…", keyOk: "La clé marche. Choisis un modèle.",
   invite: "Inviter", ideasT: "Essaie un de ces sujets", roomsT: "Tes discussions", said: "messages", rounds: "tours", mins: "min", mailedBubble: "Mail envoyé. La réponse s'affichera ici.",
   ideas: ["Trouvez la faille dans mon idée de business", "Organisez ma semaine autour de trois objectifs", "Mieux vaut maîtriser une chose ou en apprendre plusieurs ?"],
   topic: "De quoi doivent-elles parler ?", who: "Qui participe ?", cap: "Limite de tours", capHelp: "Une sécurité. Normalement, la discussion s'arrête avant, quand personne n'a rien à ajouter.", cancel: "Annuler", start: "Lancer",

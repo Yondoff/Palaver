@@ -4,3 +4,7 @@ config.json
 *.log
 dist/
 .DS_Store
+ios/www/
+ios/*.xcodeproj/
+ios/Info.plist
+ios/build/

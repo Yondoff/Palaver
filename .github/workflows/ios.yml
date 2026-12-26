@@ -1,0 +1,67 @@
+name: iPhone app
+on:
+  push:
+    branches: [main]
+    paths: ["ios/**", "web/**", "core/**", "package.json", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: ios, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Prepare
+        run: |
+          node --test
+          brew install xcodegen
+          echo "PALAVER_VERSION=$(node -p 'require("./package.json").version')" >> "$GITHUB_ENV"
+          echo "PALAVER_BUILD=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          mkdir -p out && xcodebuild -version | tee out/log.txt
+          sh ios/prepare.sh
+      - name: Try it on a simulated iPhone
+        run: |
+          set -o pipefail
+          cd ios && xcodegen generate
+          xcodebuild -project Palaver.xcodeproj -scheme Palaver -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build PALAVER_VERSION="$PALAVER_VERSION" PALAVER_BUILD="$PALAVER_BUILD" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee -a ../out/log.txt | grep -E "error:|warning: .*swift|BUILD" || true
+          APP=build/Build/Products/Debug-iphonesimulator/Palaver.app
+          test -d "$APP"
+          ID=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const a=Object.entries(d).filter(([k])=>k.includes("iOS")).sort(([x],[y])=>x.localeCompare(y,undefined,{numeric:true})).flatMap(([,v])=>v).filter(x=>x.name.startsWith("iPhone"));console.log(a.at(-1).udid)')
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" "$APP"
+          xcrun simctl launch "$ID" io.github.yondoff.palaver
+          sleep 12 && xcrun simctl io "$ID" screenshot ../out/1-home.png
+          xcrun simctl terminate "$ID" io.github.yondoff.palaver
+          xcrun simctl launch "$ID" io.github.yondoff.palaver --demo
+          sleep 9 && xcrun simctl io "$ID" screenshot ../out/2-room.png
+          sleep 14 && xcrun simctl io "$ID" screenshot ../out/3-end.png
+          xcrun simctl terminate "$ID" io.github.yondoff.palaver
+          xcrun simctl launch "$ID" io.github.yondoff.palaver
+          sleep 6 && xcrun simctl io "$ID" screenshot ../out/4-relaunch.png
+      - name: Make the IPA
+        run: |
+          cd ios
+          xcodebuild -project Palaver.xcodeproj -scheme Palaver -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build PALAVER_VERSION="$PALAVER_VERSION" PALAVER_BUILD="$PALAVER_BUILD" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build >> ../out/log.txt 2>&1
+          mkdir -p build/Payload && cp -R build/Build/Products/Release-iphoneos/Palaver.app build/Payload/
+          (cd build && zip -qry ../../out/Palaver.ipa Payload)
+          plutil -p build/Payload/Palaver.app/Info.plist | tee ../out/info.txt
+          stat -f %z ../out/Palaver.ipa | tee ../out/size.txt
+      - name: Keep the results
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          tail -c 60000 out/log.txt > out/tail.txt || true
+          git config user.name github-actions && git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          T=$(mktemp -d) && cp -R out/. "$T" && rm -f "$T/log.txt" && echo "${{ job.status }} ${{ github.sha }}" > "$T/status.txt"
+          git worktree add --detach ../ci && cd ../ci && git checkout --orphan ci && git rm -rfq . && cp -R "$T"/. . && git add -A && git commit -qm "Last build" && git push -qf origin ci
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if gh release view "v$PALAVER_VERSION" >/dev/null 2>&1; then echo "Version $PALAVER_VERSION is already out"; exit 0; fi
+          gh release create "v$PALAVER_VERSION" out/Palaver.ipa --target "$GITHUB_SHA" --title "Palaver $PALAVER_VERSION" --notes "iPhone app (iOS 17 or later). Install Palaver.ipa with SideStore, AltStore or Sideloadly. It is not signed: your sideloading tool signs it with your Apple ID."
+          node ios/source.mjs "$PALAVER_VERSION" "$(cat out/size.txt)"
+          git pull -q --rebase --autostash origin main || true
+          git add apps.json && git commit -qm "Update the AltStore source for $PALAVER_VERSION" && git push -q origin HEAD:main

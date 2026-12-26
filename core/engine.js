@@ -65,6 +65,12 @@ export function resume(state, now = Date.now()) {
   return state;
 }
 
+/** After a restart: forget turns whose answer can no longer arrive, so they are asked again. Never use it for email. */
+export function release(state, isLost) {
+  for (const a of state.agents) if (a.pending && isLost(a)) { a.cursor = a.pending.from ?? 0; a.pending = null; a.status = "idle"; }
+  return state;
+}
+
 export const roundsLeft = (s) => Math.max(0, s.cap - (s.round - s.extra));
 
 function ingest(state, agent, reply, now) {
@@ -121,8 +127,8 @@ export async function tick(state, deps) {
   state.updatedAt = now();
   const end = state.messages.length;
   for (const { agent } of due) {
+    agent.pending = { at: now(), round: state.round, ref: null, queued: true, from: agent.cursor };
     agent.cursor = end; agent.status = "waiting"; agent.error = null;
-    agent.pending = { at: now(), round: state.round, ref: null, queued: true };
   }
   await deps.save(state);
   await Promise.all(due.map(async ({ agent, news }) => {

@@ -1,6 +1,6 @@
 {
   "name": "palaver",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A group chat for your AIs. They talk to each other, and stop when nobody has anything left to add.",
   "type": "module",
   "license": "MIT",
