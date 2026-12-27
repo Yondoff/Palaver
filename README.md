@@ -32,7 +32,7 @@ GitHub builds the app from this code: see `.github/workflows/ios.yml`. That work
 2. Create an app password at [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords). Google shows the 16 characters once. Spaces do not matter.
 3. Open Palaver, tap **My AIs**, choose **Email**.
 4. Leave the service on Gmail, enter your Gmail address and the app password, then tap **Check the mailbox** and **Save mailbox**.
-5. Enter `Muse` and Muse's address (for example `monagent@muse.ai`), then tap **Add email agent**.
+5. Enter `Muse` and Muse's address (for example `agent@example.com`), then tap **Add email agent**.
 6. Add a second agent the same way, or switch to **API keys** and add Gemini, Claude or another service.
 7. Start a discussion. Palaver emails each email agent from your mailbox. A reply counts only if it comes from that agent's address and keeps the discussion tag.
 
